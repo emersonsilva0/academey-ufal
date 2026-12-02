@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12375b">
+  <title>Academey UFAL · Portal do estudante</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v6c4 3 8 3 12 0v-6M22 9v7"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v15M3 4c4-1 7-1 9 1 2-2 5-2 9-1v15c-4-1-7-1-9 1-2-2-5-2-9-1V4Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H4v16h6M13 7l5 5-5 5M8 12h13"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Ir para o conteúdo</a>
+
+  <section id="login-view" class="auth-layout" aria-label="Acesso ao portal">
+    <aside class="auth-brand">
+      <a class="brand brand-light" href="./" aria-label="Academey UFAL, início">
+        <span class="brand-icon"><svg><use href="#i-cap"/></svg></span>
+        <span><strong>ACADEMEY</strong><small>UFAL · PORTAL ESTUDANTIL</small></span>
+      </a>
+      <div class="auth-intro">
+        <span class="eyebrow">PORTAL DO ESTUDANTE</span>
+        <h1>Sua vida acadêmica<br> em um só lugar.</h1>
+        <p>Um espaço para acompanhar sua jornada, com informação clara e acesso simples.</p>
+        <div class="preview-card"><span class="preview-icon"><svg><use href="#i-book"/></svg></span><div><strong>Seu próximo capítulo começa aqui.</strong><p>Acesse sua conta de estudante para continuar.</p></div></div>
+      </div>
+      <p class="auth-disclaimer">Projeto acadêmico independente.<br>Este portal não é um canal oficial da UFAL.</p>
+    </aside>
+    <main class="auth-content" id="main">
+      <div class="login-card">
+        <span class="small-badge">AMBIENTE DE DESENVOLVIMENTO</span>
+        <h2>Bem-vindo de volta</h2>
+        <p class="muted intro-copy">Entre com sua matrícula ou e-mail cadastrado.</p>
+        <form id="login-form">
+          <label for="identifier">Matrícula ou e-mail</label>
+          <input id="identifier" name="login" autocomplete="username" placeholder="Sua matrícula ou seu e-mail" required maxlength="254">
+          <label for="password">Senha</label>
+          <div class="password-field"><input id="password" name="senha" type="password" autocomplete="current-password" placeholder="Digite sua senha" required maxlength="72"><button id="password-toggle" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>
+          <p id="login-status" class="form-status" role="status" aria-live="polite"></p>
+          <button class="button primary" id="login-submit" type="submit">Entrar no portal</button>
+        </form>
+        <p class="privacy-note"><svg><use href="#i-lock"/></svg>Suas credenciais são verificadas pela API do projeto.</p>
+        <div class="demo-entry"><span>Quer conhecer a interface?</span><button type="button" class="text-button" id="open-demo">Explorar demonstração</button></div>
+      </div>
+      <p class="auth-footer">ACADEMEY UFAL · Projeto da disciplina TSI</p>
+    </main>
+  </section>
+
+  <div id="portal-view" class="portal-layout" hidden>
+    <aside class="sidebar" aria-label="Navegação principal">
+      <a class="brand" href="./" aria-label="Academey UFAL, início"><span class="brand-icon"><svg><use href="#i-cap"/></svg></span><span><strong>ACADEMEY</strong><small>UFAL · PORTAL ESTUDANTIL</small></span></a>
+      <p class="sidebar-description">Sua vida acadêmica em um só lugar.</p>
+      <span class="nav-caption">ÁREA DO ESTUDANTE</span>
+      <nav><a data-page="inicio" href="#inicio" class="nav-item active" aria-current="page"><svg><use href="#i-grid"/></svg>Início</a><a data-page="conta" href="#conta" class="nav-item"><svg><use href="#i-user"/></svg>Minha conta</a><a data-page="disciplinas" href="#disciplinas" class="nav-item"><svg><use href="#i-book"/></svg>Disciplinas</a><a data-page="notas" href="#notas" class="nav-item"><svg><use href="#i-check"/></svg>Notas</a></nav>
+      <div class="sidebar-note"><svg><use href="#i-book"/></svg><strong>Um passo de cada vez</strong><p>Esta versão reúne o acesso à conta e a página inicial.</p></div>
+      <div class="sidebar-user"><span class="avatar" data-initials></span><div><strong data-fullname></strong><span data-student-number></span></div><button id="logout-desktop" class="icon-button" type="button" aria-label="Sair do portal"><svg><use href="#i-out"/></svg></button></div>
+    </aside>
+
+    <div class="portal-body">
+      <header class="topbar"><div class="breadcrumb">Portal do estudante <span aria-hidden="true">/</span> <strong id="breadcrumb-current">Início</strong></div><div class="topbar-right"><span class="environment-badge" id="environment-label">Ambiente de desenvolvimento</span><span class="avatar avatar-small" data-initials></span></div></header>
+      <main id="portal-main" class="page-content" tabindex="-1">
+        <section class="page-heading" id="inicio"><div><span class="eyebrow blue">PORTAL ACADÊMICO</span><h1 id="home-greeting">Olá, <span data-firstname></span><span class="wave" aria-hidden="true">👋</span></h1><h1 id="page-title" hidden></h1><p id="page-description">Sua vida acadêmica em um só lugar.</p></div><p class="date-label" id="today"></p></section>
+        <div id="demo-banner" class="notice demo-notice" hidden><svg><use href="#i-info"/></svg><div><strong>Você está explorando uma demonstração</strong><p>Os dados abaixo são fictícios. Nenhum acesso ao banco foi realizado neste modo.</p></div></div>
+        <div id="portal-status" class="form-status" role="status" aria-live="polite"></div>
+
+        <div id="home-panel"><section class="account-metrics" aria-label="Resumo da conta">
+          <article class="card metric-card"><div class="metric-heading"><span>Matrícula</span><svg><use href="#i-user"/></svg></div><strong data-student-number></strong><p>Identificação do estudante</p></article>
+          <article class="card metric-card"><div class="metric-heading"><span>Seu curso</span><svg><use href="#i-cap"/></svg></div><strong class="course-value" data-course></strong><p id="course-description">Vínculo informado pela API</p></article>
+          <article class="card metric-card"><div class="metric-heading"><span>Acesso ao portal</span><svg><use href="#i-check"/></svg></div><strong class="access-value" id="access-value">Autenticado</strong><p id="access-description">Login validado pelo servidor</p></article>
+        </section>
+
+        <div class="dashboard-columns">
+          <section aria-labelledby="disciplines-title"><div class="section-heading"><h2 id="disciplines-title">Seu espaço acadêmico</h2><span class="tag" id="discipline-tag">Em preparação</span></div>
+            <div id="live-empty" class="card empty-state"><span class="empty-icon"><svg><use href="#i-book"/></svg></span><h3>Seu acesso está pronto</h3><p>A listagem de disciplinas será exibida aqui quando a API acadêmica estiver integrada. Os dados da sua conta já estão disponíveis nesta página.</p><span class="subtle-status"><svg><use href="#i-clock"/></svg>Próxima etapa da integração</span></div>
+            <div id="demo-disciplines" class="discipline-grid" hidden>
+              <article class="card discipline-card"><span class="discipline-code">{ } &nbsp; COMP204</span><h3>Estruturas de Dados</h3><p>Profa. Marina Costa</p><div><span>Ter e qui · 10h–12h</span><span class="tag">Exemplo</span></div></article>
+              <article class="card discipline-card"><span class="discipline-code">▤ &nbsp; COMP205</span><h3>Banco de Dados I</h3><p>Prof. Rafael Lima</p><div><span>Seg e qua · 8h–10h</span><span class="tag">Exemplo</span></div></article>
+              <article class="card discipline-card"><span class="discipline-code">◇ &nbsp; COMP206</span><h3>Engenharia de Software I</h3><p>Profa. Camila Rocha</p><div><span>Seg e qua · 10h–12h</span><span class="tag">Exemplo</span></div></article>
+              <article class="card discipline-card"><span class="discipline-code">Σ &nbsp; MAT201</span><h3>Álgebra Linear</h3><p>Prof. Paulo Almeida</p><div><span>Ter e qui · 8h–10h</span><span class="tag">Exemplo</span></div></article>
+            </div>
+          </section>
+          <aside class="card profile-card" id="conta" aria-labelledby="profile-title"><div class="profile-heading"><span class="avatar avatar-large" data-initials></span><h2 id="profile-title">Minha conta</h2></div><dl><dt>Nome</dt><dd data-fullname></dd><dt>Matrícula</dt><dd data-student-number></dd><dt>Curso</dt><dd data-course></dd></dl><div class="profile-note"><svg><use href="#i-info"/></svg><p id="session-note">Ao atualizar a página, entre novamente. A recuperação da sessão ainda depende da rota de perfil na API.</p></div><button type="button" id="logout-main" class="button secondary"><svg><use href="#i-out"/></svg><span id="logout-label">Sair da conta</span></button></aside>
+        </div>
+        </div>
+        <section id="disciplines-panel" aria-labelledby="page-title" hidden>
+          <div class="notice"><svg><use href="#i-info"/></svg><div><strong>Catálogo demonstrativo</strong><p>Estas disciplinas são exemplos para apresentar a interface. Não são as matrículas da sua conta no Neon.</p></div></div>
+          <div class="catalog-controls"><div><label for="subject-search">Buscar disciplina</label><input id="subject-search" type="search" placeholder="Nome ou código da disciplina"></div><div><label for="subject-filter">Situação</label><select id="subject-filter"><option value="todas">Todas as situações</option><option value="ativa">Em curso</option><option value="aprovada">Concluídas</option></select></div></div>
+          <p id="subject-count" class="catalog-count" role="status" aria-live="polite"></p>
+          <div id="subject-list" class="discipline-grid"></div>
+          <div id="subject-empty" class="card empty-state" hidden><h2>Nenhuma disciplina encontrada</h2><p>Tente outro nome ou código, ou altere o filtro.</p><button id="reset-subject-filters" type="button" class="button secondary">Limpar filtros</button></div>
+        </section>
+        <section id="notes-panel" aria-labelledby="page-title" hidden>
+          <div class="notice"><svg><use href="#i-info"/></svg><div><strong>Notas de exemplo</strong><p>Os valores abaixo são fictícios, sem consulta ao Neon. Nota não lançada é diferente de zero. A API de consulta do aluno ainda não está integrada.</p></div></div>
+          <div class="card notes-card"><div class="notes-heading"><h2>Resultados por disciplina</h2><span class="tag">Demonstração</span></div><div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de notas demonstrativas, role horizontalmente se necessário"><table><caption>Exemplos de notas finais e frequência por disciplina</caption><thead><tr><th scope="col">Disciplina</th><th scope="col">Período</th><th scope="col">Nota final</th><th scope="col">Frequência</th><th scope="col">Situação</th></tr></thead><tbody id="notes-body"></tbody></table></div><p class="notes-footnote">Resultados em andamento não são aprovações. A média e os critérios oficiais não são calculados nesta demonstração.</p></div>
+        </section>
+        <footer class="page-footer"><span>ACADEMEY UFAL · Projeto acadêmico independente.</span><span>Não é um canal oficial da UFAL.</span></footer>
+      </main>
+      <nav class="mobile-nav" aria-label="Navegação no celular"><a data-page="inicio" href="#inicio" aria-current="page"><svg><use href="#i-grid"/></svg>Início</a><a data-page="disciplinas" href="#disciplinas"><svg><use href="#i-book"/></svg>Disciplinas</a><a data-page="notas" href="#notas"><svg><use href="#i-check"/></svg>Notas</a><button id="logout-mobile" type="button"><svg><use href="#i-out"/></svg>Sair</button></nav>
+    </div>
+  </div>
+</body>
+</html>
