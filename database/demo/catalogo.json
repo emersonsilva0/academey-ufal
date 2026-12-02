@@ -1,0 +1,32 @@
+{
+  "fonte": "Grade da imagem enviada pelo usuário em 02/12/2026",
+  "unidade_carga": "horas semanais, conforme a imagem",
+  "listas": [
+    {
+      "lista": 1,
+      "total_horas_semanais": 22,
+      "disciplinas": [
+        {"codigo": "ES", "nome": "Engenharia de Software", "horas_semanais": 4},
+        {"codigo": "TC", "nome": "Teoria da Computação", "horas_semanais": 4},
+        {"codigo": "BD", "nome": "Banco de Dados", "horas_semanais": 4},
+        {"codigo": "TG", "nome": "Teoria dos Grafos", "horas_semanais": 3},
+        {"codigo": "IHC", "nome": "Interface Humano Computador", "horas_semanais": 2},
+        {"codigo": "EP", "nome": "Estatística e Probabilidade", "horas_semanais": 3},
+        {"codigo": "ACE4", "nome": "Atividade Curricular de Extensão 4 - Evento", "horas_semanais": 2}
+      ]
+    },
+    {
+      "lista": 2,
+      "total_horas_semanais": 23,
+      "disciplinas": [
+        {"codigo": "SD", "nome": "Sistemas Distribuídos", "horas_semanais": 4},
+        {"codigo": "COMP", "nome": "Compiladores", "horas_semanais": 4},
+        {"codigo": "RC", "nome": "Redes de Computadores", "horas_semanais": 4},
+        {"codigo": "PDI", "nome": "Processamento Digital de Imagens", "horas_semanais": 3},
+        {"codigo": "GP", "nome": "Gerência de Projetos", "horas_semanais": 2},
+        {"codigo": "EMPS", "nome": "Empreendedorismo em Software", "horas_semanais": 2},
+        {"codigo": "ACE6", "nome": "Projeto II: Processo de Desenvolvimento de Software", "horas_semanais": 4}
+      ]
+    }
+  ]
+}
