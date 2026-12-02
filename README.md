@@ -76,3 +76,16 @@ O logout é `POST /api/logout`. A limpeza do cookie não demonstra revogação d
 Emerson informou a aplicação dos três comandos do esquema e forneceu metadados compatíveis com o arquivo. No Neon de desenvolvimento configurado localmente, `SELECT 1` funcionou; as tabelas estavam vazias antes do seed. Após a execução, foram observados um curso e um usuário ativo com curso vinculado. A repetição do seed preservou o hash existente e as contagens. A associação do endpoint ao projeto informado depende da configuração relatada por Emerson.
 
 A API respondeu localmente em verificação anterior sem banco funcional; a validação de campos vazios e a resposta de logout foram exercitadas nessa condição. Login válido e inválido via HTTP com Neon, frontend, rollback por falha e conflito por e-mail ainda não foram testados. A definição e implementação dos dados da home estão pendentes. O driver emitiu um aviso sobre mudança futura na interpretação de modos SSL; avaliar antes de atualizar a dependência.
+
+
+## Frontend: login, inicio, disciplinas e notas
+
+A pasta `frontend/` contem as telas inspiradas no Figma, em HTML/CSS/JavaScript.
+Login e logout usam a API; disciplinas e notas sao demonstracoes identificadas,
+sem leitura ou alteracao do Neon. Veja `frontend/README.md`.
+
+Para publicar o frontend em um projeto separado na Vercel, selecione
+`frontend` como Root Directory. O `vercel.json` dessa pasta encaminha
+`/api/*` para `https://tetetsi.onrender.com/api/*`. Confira a origem autorizada
+no Render. O deploy de backend que usa a raiz do repositorio permanece separado.
+A integracao real dos cookies deve ser verificada apos a publicacao.
