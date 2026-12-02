@@ -1,6 +1,6 @@
 # Academy UFAL API
 
-API Node.js e Express para o módulo acadêmico. O banco preparado nesta etapa cobre a autenticação; os dados necessários à home ainda serão definidos pela equipe.
+API Node.js e Express para autenticação e consulta de disciplinas, notas finais e frequência do aluno autenticado.
 
 Requisitos locais: Node.js 20.6 ou superior, npm e acesso a um banco PostgreSQL de desenvolvimento isolado. O banco usado nesta etapa é o Neon.
 
@@ -71,21 +71,63 @@ Após configurar as variáveis, inicie com `npm run dev`. A rota `GET /api/healt
 
 O logout é `POST /api/logout`. A limpeza do cookie não demonstra revogação de tokens já emitidos. O comportamento do cookie `SameSite=Strict` entre origens e a integração de frontend precisam ser verificados no ambiente escolhido.
 
-## Evidências e pendências
+## Registro histórico da etapa inicial
 
 Emerson informou a aplicação dos três comandos do esquema e forneceu metadados compatíveis com o arquivo. No Neon de desenvolvimento configurado localmente, `SELECT 1` funcionou; as tabelas estavam vazias antes do seed. Após a execução, foram observados um curso e um usuário ativo com curso vinculado. A repetição do seed preservou o hash existente e as contagens. A associação do endpoint ao projeto informado depende da configuração relatada por Emerson.
 
 A API respondeu localmente em verificação anterior sem banco funcional; a validação de campos vazios e a resposta de logout foram exercitadas nessa condição. Login válido e inválido via HTTP com Neon, frontend, rollback por falha e conflito por e-mail ainda não foram testados. A definição e implementação dos dados da home estão pendentes. O driver emitiu um aviso sobre mudança futura na interpretação de modos SSL; avaliar antes de atualizar a dependência.
 
 
-## Frontend: login, inicio, disciplinas e notas
+## Frontend e consultas acadêmicas
 
-A pasta `frontend/` contem as telas inspiradas no Figma, em HTML/CSS/JavaScript.
-Login e logout usam a API; disciplinas e notas sao demonstracoes identificadas,
-sem leitura ou alteracao do Neon. Veja `frontend/README.md`.
+O frontend em `frontend/` usa login, logout e consultas autenticadas da API.
+A demonstração fictícia permanece separada em `?demo=1`. Configuração de Vercel
+(pasta frontend) e Render (raiz) em `frontend/README.md`.
 
-Para publicar o frontend em um projeto separado na Vercel, selecione
-`frontend` como Root Directory. O `vercel.json` dessa pasta encaminha
-`/api/*` para `https://tetetsi.onrender.com/api/*`. Confira a origem autorizada
-no Render. O deploy de backend que usa a raiz do repositorio permanece separado.
-A integracao real dos cookies deve ser verificada apos a publicacao.
+### Rotas autenticadas
+
+Enviar cookie `academey_token` (HttpOnly, emitido pelo login) ou
+`Authorization: Bearer <token>`. Nunca colocar o token em URL. A API verifica
+HS256, expiração e conta ativa; a identidade vem exclusivamente do JWT.
+
+| Método e rota | Resposta 200 |
+| --- | --- |
+| `GET /api/me` | `{ usuario: { nome, matricula, curso } }` |
+| `GET /api/disciplinas` | `{ disciplinas: [...] }` |
+| `GET /api/notas` | `{ notas: [...] }` |
+
+Disciplinas e notas aceitam filtros opcionais `periodo` (código, ex. `2025.2`)
+e `status` (`ativa`, `aprovada`, `reprovada`, `cancelada`). Não aceitam
+`usuario_id`: cada conta consulta apenas suas próprias matrículas. Sem registros,
+retornam lista vazia. Filtros inválidos retornam 400; sessão inválida, expirada,
+conta inativa ou inexistente retorna 401; falha de banco retorna 500 genérico.
+Respostas da API usam `Cache-Control: private, no-store`.
+
+Cada item contém `matricula_id` e `turma_id` como strings (BIGINT), código,
+nome, créditos, carga horária, código da turma, professor, horário, período e
+situação. Notas acrescenta `nota_final` e `frequencia`, números ou `null`.
+`null` não equivale a zero. Não calcula AB1/AB2, médias ou aprovação automática.
+
+Não exige alteração de schema nem novo seed no Neon. Usa as tabelas já previstas
+em `database/schema.sql`; o `schema.sql` da raiz é o esquema antigo de login e
+não é suficiente sozinho para essas consultas. Não execute nenhum desses scripts
+para substituir o banco existente. O seed já aplicado tem um histórico aprovado
+para o aluno principal; ofertas ainda não matriculadas não aparecem como cursadas.
+
+### Testes locais
+
+```powershell
+npm ci
+npm test
+```
+
+A suíte executa o DDL completo em PostgreSQL embutido (PGlite, dependência de
+desenvolvimento) com dados fictícios isolados, iniciando a aplicação Express em
+porta aleatória. Não usa `.env`, rede externa ou o Neon. Verifica login/cookie,
+perfil, JWT inválido/expirado, isolamento entre alunos, conta inativa, filtros,
+listas vazias, notas nulas e zero, ausência de alterações em matrículas/vagas,
+logout e tratamento de falha de banco. Não comprova o estado atual do Neon nem
+o transporte de cookies no deployment: conferir após a publicação.
+
+Logout remove o cookie, sem revogação de tokens previamente emitidos; a validade
+máxima permanece de duas horas. As novas rotas são somente de consulta.
