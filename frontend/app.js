@@ -2,6 +2,10 @@
 const $ = id => document.getElementById(id);
 let demoMode = false;
 let busy = false;
+let liveSubjects = [];
+let liveNotes = [];
+let academicRequest = 0;
+const statusLabels = { ativa:'Em curso', aprovada:'Aprovada', reprovada:'Reprovada', cancelada:'Cancelada' };
 
 // Exemplos visuais. Nao representam registros consultados no Neon.
 const exampleSubjects = [
@@ -14,6 +18,8 @@ const exampleSubjects = [
 
 
 function renderAccount(user, demo) {
+  academicRequest++;
+  liveSubjects = []; liveNotes = [];
   const name = typeof user.nome === 'string' && user.nome.trim() ? user.nome.trim() : 'Estudante';
   const number = typeof user.matricula === 'string' ? user.matricula : String(user.matricula ?? 'Não informado');
   const course = typeof user.curso === 'string' && user.curso.trim() ? user.curso : 'Curso não informado';
@@ -25,7 +31,7 @@ function renderAccount(user, demo) {
   $('demo-banner').hidden = !demo;
   $('demo-disciplines').hidden = !demo;
   $('live-empty').hidden = demo;
-  $('discipline-tag').textContent = demo ? 'Dados fictícios' : 'Em preparação';
+  $('discipline-tag').textContent = demo ? 'Dados fictícios' : 'Dados da API';
   $('environment-label').textContent = demo ? 'Demonstração visual' : 'Ambiente de desenvolvimento';
   $('access-value').textContent = demo ? 'Demonstração' : 'Autenticado';
   $('access-description').textContent = demo ? 'Sem acesso ao banco' : 'Login validado pelo servidor';
@@ -33,7 +39,17 @@ function renderAccount(user, demo) {
   $('logout-label').textContent = demo ? 'Voltar ao login' : 'Sair da conta';
   $('session-note').textContent = demo
     ? 'Esta conta e as disciplinas são fictícias e existem apenas para apresentar o layout.'
-    : 'Ao atualizar a página, entre novamente. A recuperação da sessão ainda depende da rota de perfil na API.';
+    : 'Sua sessão é verificada pelo servidor. Disciplinas e notas exibem os registros vinculados à sua conta.';
+  $('subject-notice-title').textContent = demo ? 'Catálogo demonstrativo' : 'Suas disciplinas';
+  $('subject-notice-description').textContent = demo ? 'Estas disciplinas são fictícias, sem consulta ao banco.' : 'Somente disciplinas em que sua conta possui matrícula, incluindo o histórico.';
+  $('notes-notice-title').textContent = demo ? 'Notas de exemplo' : 'Notas registradas';
+  $('notes-notice-description').textContent = demo ? 'Valores fictícios. Nota não lançada é diferente de zero.' : 'Nota final e frequência consultadas no banco. Nota não lançada é diferente de zero.';
+  $('notes-tag').textContent = demo ? 'Demonstração' : 'Dados da API';
+  $('notes-caption').textContent = demo ? 'Exemplos de notas finais e frequência' : 'Notas finais e frequência das suas matrículas';
+  $('academic-status').textContent = ''; $('academic-retry').hidden = true;
+  $('home-academic-title').textContent = 'Consulte suas disciplinas';
+  $('home-academic-description').textContent = 'Acesse Disciplinas ou Notas no menu para acompanhar seus registros acadêmicos.';
+  renderSubjects(); renderNotes();
   $('today').textContent = new Intl.DateTimeFormat('pt-BR', {dateStyle:'full',timeZone:'America/Fortaleza'}).format(new Date());
   $('login-view').hidden = true; $('portal-view').hidden = false;
   document.querySelector('.skip-link').href = '#portal-main';
@@ -41,6 +57,7 @@ function renderAccount(user, demo) {
   navigatePage('inicio', false);
   window.scrollTo(0, 0);
   $('portal-main').focus({preventScroll:true});
+  if (!demo) loadAcademic();
 }
 
 async function api(path, body) {
@@ -48,12 +65,16 @@ async function api(path, body) {
   const timeout = setTimeout(() => controller.abort(), 180000);
   try {
     const response = await fetch('/api/' + path, {
-      method:'POST', credentials:'include', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(body), signal:controller.signal, cache:'no-store',
+      method:body === undefined ? 'GET' : 'POST', credentials:'include',
+      headers:body === undefined ? {} : {'Content-Type':'application/json'},
+      body:body === undefined ? undefined : JSON.stringify(body), signal:controller.signal, cache:'no-store',
     });
     if (response.status === 204) return null;
     const data = await response.json().catch(() => null);
     if (!response.ok) {
+      if (response.status === 401 && body === undefined) {
+        const error = new Error('Sua sessão expirou. Entre novamente.'); error.status = 401; throw error;
+      }
       if (response.status === 429) throw new Error('Muitas tentativas. Aguarde 15 minutos antes de tentar novamente.');
       if (response.status === 404) throw new Error('A API ainda não está conectada a este endereço. Confira a configuração de publicação.');
       throw new Error(typeof data?.erro === 'string' ? data.erro : 'Não foi possível concluir a solicitação. Tente novamente.');
@@ -61,6 +82,27 @@ async function api(path, body) {
     return data;
   } finally { clearTimeout(timeout); }
 }
+
+async function loadAcademic() {
+  const request = ++academicRequest;
+  $('academic-status').textContent = 'Carregando disciplinas e notas…';
+  $('academic-retry').hidden = true;
+  try {
+    const [subjects, notes] = await Promise.all([api('disciplinas'), api('notas')]);
+    if (request !== academicRequest) return;
+    if (!Array.isArray(subjects?.disciplinas) || !Array.isArray(notes?.notas)) throw new Error('Resposta acadêmica inválida. Tente novamente.');
+    liveSubjects = subjects.disciplinas;
+    liveNotes = notes.notas;
+    renderSubjects(); renderNotes();
+    $('academic-status').textContent = liveSubjects.length ? 'Disciplinas e notas atualizadas.' : 'Sua conta ainda não possui matrículas registradas.';
+  } catch (error) {
+    if (request !== academicRequest) return;
+    if (error.status === 401) { showLogin(error.message); return; }
+    $('academic-status').textContent = 'Não foi possível carregar os dados acadêmicos. Tente novamente.';
+    $('academic-retry').hidden = false;
+  }
+}
+$('academic-retry').addEventListener('click', loadAcademic);
 
 $('password-toggle').addEventListener('click', () => {
   const showing = $('password').type === 'password';
@@ -96,6 +138,7 @@ $('login-form').addEventListener('submit', async event => {
 });
 
 function showLogin(message) {
+  academicRequest++; liveSubjects = []; liveNotes = [];
   $('portal-view').hidden = true; $('login-view').hidden = false;
   $('login-form').reset(); $('password').type = 'password';
   $('password-toggle').textContent = 'Mostrar';
@@ -105,7 +148,7 @@ function showLogin(message) {
   document.querySelectorAll('[data-fullname],[data-firstname],[data-student-number],[data-course],[data-initials]').forEach(node => {node.textContent = '';});
   document.querySelector('.skip-link').href = '#main';
   demoMode = false;
-  $('subject-search').value = ''; $('subject-filter').value = 'todas'; renderSubjects();
+  $('subject-search').value = ''; $('subject-filter').value = 'todas'; renderSubjects(); renderNotes();
   history.replaceState(null, '', location.pathname);
   document.title = 'Academey UFAL · Portal do estudante';
   window.scrollTo(0, 0); $('identifier').focus();
@@ -142,31 +185,33 @@ function normalize(text) {
 function renderSubjects() {
   const query = normalize($('subject-search').value.trim());
   const filter = $('subject-filter').value;
-  const subjects = exampleSubjects.filter(item =>
+  const subjects = (demoMode ? exampleSubjects : liveSubjects).filter(item =>
     (filter === 'todas' || item.status === filter) && normalize(item.codigo + ' ' + item.nome).includes(query));
   const list = $('subject-list'); list.replaceChildren();
   for (const item of subjects) {
     const card = node('article','card discipline-card');
     const top = node('div','subject-card-top');
-    top.append(node('span','discipline-code',item.codigo),node('span',item.status === 'aprovada' ? 'tag approved-tag' : 'tag',item.status === 'aprovada' ? 'Concluída' : 'Em curso'));
+    top.append(node('span','discipline-code',item.codigo),node('span',item.status === 'aprovada' ? 'tag approved-tag' : 'tag',statusLabels[item.status] ?? item.status));
     card.append(top,node('h2','subject-title',item.nome),node('p','',item.professor));
     const details = node('div','subject-details');
-    details.append(node('span','',item.horario),node('span','',item.periodo + ' · 60 h · Exemplo'));
+    details.append(node('span','',item.horario),node('span','',item.periodo + ' · ' + (item.carga_horaria ?? 60) + ' h' + (demoMode ? ' · Exemplo' : ' · Turma ' + item.codigo_turma)));
     card.append(details); list.append(card);
   }
-  $('subject-count').textContent = subjects.length + (subjects.length === 1 ? ' disciplina demonstrativa' : ' disciplinas demonstrativas');
+  $('subject-count').textContent = subjects.length + (subjects.length === 1 ? ' disciplina' : ' disciplinas') + (demoMode ? ' demonstrativas' : '');
   $('subject-empty').hidden = subjects.length !== 0;
 }
 function renderNotes() {
   const body = $('notes-body'); body.replaceChildren();
-  for (const item of exampleSubjects) {
+  const notes = demoMode ? exampleSubjects.map(item => ({...item,nota_final:item.nota})) : liveNotes;
+  $('notes-empty').hidden = notes.length !== 0;
+  for (const item of notes) {
     const row = node('tr');
     const heading = node('th',''); heading.scope = 'row';
     heading.append(node('strong','',item.nome),node('span','note-code',item.codigo)); row.append(heading);
     row.append(node('td','',item.periodo));
-    row.append(node('td',item.nota === null ? 'not-released' : 'numeric-note',item.nota === null ? 'Não lançada' : item.nota.toLocaleString('pt-BR',{minimumFractionDigits:1})));
-    row.append(node('td','',item.frequencia + '%'));
-    const status = node('td',''); status.append(node('span',item.status === 'aprovada' ? 'tag approved-tag' : 'tag',item.status === 'aprovada' ? 'Aprovada' : 'Em curso')); row.append(status);
+    row.append(node('td',item.nota_final === null ? 'not-released' : 'numeric-note',item.nota_final === null ? 'Não lançada' : item.nota_final.toLocaleString('pt-BR',{minimumFractionDigits:1})));
+    row.append(node('td','',item.frequencia === null ? 'Não registrada' : item.frequencia.toLocaleString('pt-BR') + '%'));
+    const status = node('td',''); status.append(node('span',item.status === 'aprovada' ? 'tag approved-tag' : 'tag',statusLabels[item.status] ?? item.status)); row.append(status);
     body.append(row);
   }
 }
@@ -182,8 +227,8 @@ function navigatePage(page, updateHash = true) {
   const title = current === 'disciplinas' ? 'Minhas disciplinas' : current === 'notas' ? 'Notas e frequência' : 'Início';
   $('page-title').textContent = title; $('breadcrumb-current').textContent = title;
   $('page-description').textContent = current === 'disciplinas'
-    ? 'Um catálogo demonstrativo para conhecer seu espaço acadêmico.'
-    : current === 'notas' ? 'Exemplos de resultados e frequência por disciplina.' : 'Sua vida acadêmica em um só lugar.';
+    ? (demoMode ? 'Catálogo demonstrativo.' : 'Disciplinas vinculadas às suas matrículas.')
+    : current === 'notas' ? (demoMode ? 'Exemplos de resultados e frequência.' : 'Seus resultados e frequência por disciplina.') : 'Sua vida acadêmica em um só lugar.';
   document.querySelectorAll('[data-page]').forEach(link => {
     const active = account ? link.dataset.page === 'conta' : link.dataset.page === current;
     link.classList.toggle('active',active);
@@ -204,4 +249,17 @@ $('reset-subject-filters').addEventListener('click',()=>{
 renderSubjects(); renderNotes();
 if (new URLSearchParams(location.search).get('demo') === '1') {
   renderAccount({nome:'Ana Beatriz Santos',matricula:'2025100248',curso:'Ciência da Computação'}, true);
+} else {
+  restoreSession();
+}
+
+async function restoreSession() {
+  busy = true; $('login-submit').disabled = true; $('open-demo').disabled = true;
+  try {
+    const result = await api('me');
+    if (!result?.usuario) throw new Error('Resposta de sessão inválida.');
+    renderAccount(result.usuario, false);
+  } catch (error) {
+    if (error.status !== 401) $('login-status').textContent = 'Não foi possível recuperar a sessão. Você pode tentar entrar novamente.';
+  } finally { busy = false; $('login-submit').disabled = false; $('open-demo').disabled = false; }
 }

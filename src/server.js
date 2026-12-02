@@ -1,7 +1,5 @@
-import express from 'express';
-import helmet from 'helmet';
-import cors from 'cors';
-import authRouter from './auth.js';
+import { createApp } from './app.js';
+import { pool } from './db.js';
 
 const { JWT_SECRET, FRONTEND_ORIGIN, DATABASE_URL, PORT = 3000 } = process.env;
 
@@ -14,22 +12,7 @@ if (!DATABASE_URL || !FRONTEND_ORIGIN) {
   process.exit(1);
 }
 
-const app = express();
-if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
-
-app.disable('x-powered-by');
-app.use(helmet());
-app.use(cors({ origin: FRONTEND_ORIGIN, credentials: true }));
-app.use(express.json({ limit: '10kb' }));
-
-app.get('/api/health', (_req, res) => res.json({ ok: true }));
-app.use('/api', authRouter);
-
-// JSON malformado vira 400 em vez de stack trace.
-app.use((err, _req, res, _next) => {
-  if (err.type === 'entity.parse.failed') return res.status(400).json({ erro: 'JSON inválido.' });
-  console.error(err);
-  res.status(500).json({ erro: 'Erro interno.' });
-});
+const app = createApp({ db: pool, jwtSecret: JWT_SECRET, frontendOrigin: FRONTEND_ORIGIN,
+  production: process.env.NODE_ENV === 'production', trustProxy: process.env.TRUST_PROXY === '1' });
 
 app.listen(PORT, () => console.log(`API ACADEMEY rodando na porta ${PORT}`));

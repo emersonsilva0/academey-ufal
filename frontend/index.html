@@ -62,7 +62,7 @@
       <p class="sidebar-description">Sua vida acadêmica em um só lugar.</p>
       <span class="nav-caption">ÁREA DO ESTUDANTE</span>
       <nav><a data-page="inicio" href="#inicio" class="nav-item active" aria-current="page"><svg><use href="#i-grid"/></svg>Início</a><a data-page="conta" href="#conta" class="nav-item"><svg><use href="#i-user"/></svg>Minha conta</a><a data-page="disciplinas" href="#disciplinas" class="nav-item"><svg><use href="#i-book"/></svg>Disciplinas</a><a data-page="notas" href="#notas" class="nav-item"><svg><use href="#i-check"/></svg>Notas</a></nav>
-      <div class="sidebar-note"><svg><use href="#i-book"/></svg><strong>Um passo de cada vez</strong><p>Esta versão reúne o acesso à conta e a página inicial.</p></div>
+      <div class="sidebar-note"><svg><use href="#i-book"/></svg><strong>Um passo de cada vez</strong><p>Acompanhe sua conta, disciplinas e notas.</p></div>
       <div class="sidebar-user"><span class="avatar" data-initials></span><div><strong data-fullname></strong><span data-student-number></span></div><button id="logout-desktop" class="icon-button" type="button" aria-label="Sair do portal"><svg><use href="#i-out"/></svg></button></div>
     </aside>
 
@@ -73,6 +73,7 @@
         <div id="demo-banner" class="notice demo-notice" hidden><svg><use href="#i-info"/></svg><div><strong>Você está explorando uma demonstração</strong><p>Os dados abaixo são fictícios. Nenhum acesso ao banco foi realizado neste modo.</p></div></div>
         <div id="portal-status" class="form-status" role="status" aria-live="polite"></div>
 
+        <div class="academic-feedback"><p id="academic-status" role="status" aria-live="polite"></p><button id="academic-retry" class="button secondary" type="button" hidden>Tentar novamente</button></div>
         <div id="home-panel"><section class="account-metrics" aria-label="Resumo da conta">
           <article class="card metric-card"><div class="metric-heading"><span>Matrícula</span><svg><use href="#i-user"/></svg></div><strong data-student-number></strong><p>Identificação do estudante</p></article>
           <article class="card metric-card"><div class="metric-heading"><span>Seu curso</span><svg><use href="#i-cap"/></svg></div><strong class="course-value" data-course></strong><p id="course-description">Vínculo informado pela API</p></article>
@@ -81,7 +82,7 @@
 
         <div class="dashboard-columns">
           <section aria-labelledby="disciplines-title"><div class="section-heading"><h2 id="disciplines-title">Seu espaço acadêmico</h2><span class="tag" id="discipline-tag">Em preparação</span></div>
-            <div id="live-empty" class="card empty-state"><span class="empty-icon"><svg><use href="#i-book"/></svg></span><h3>Seu acesso está pronto</h3><p>A listagem de disciplinas será exibida aqui quando a API acadêmica estiver integrada. Os dados da sua conta já estão disponíveis nesta página.</p><span class="subtle-status"><svg><use href="#i-clock"/></svg>Próxima etapa da integração</span></div>
+            <div id="live-empty" class="card empty-state"><span class="empty-icon"><svg><use href="#i-book"/></svg></span><h3 id="home-academic-title">Consulte suas disciplinas</h3><p id="home-academic-description">Acesse Disciplinas ou Notas no menu.</p><span class="subtle-status"><svg><use href="#i-clock"/></svg>Consulta acadêmica</span></div>
             <div id="demo-disciplines" class="discipline-grid" hidden>
               <article class="card discipline-card"><span class="discipline-code">{ } &nbsp; COMP204</span><h3>Estruturas de Dados</h3><p>Profa. Marina Costa</p><div><span>Ter e qui · 10h–12h</span><span class="tag">Exemplo</span></div></article>
               <article class="card discipline-card"><span class="discipline-code">▤ &nbsp; COMP205</span><h3>Banco de Dados I</h3><p>Prof. Rafael Lima</p><div><span>Seg e qua · 8h–10h</span><span class="tag">Exemplo</span></div></article>
@@ -93,15 +94,15 @@
         </div>
         </div>
         <section id="disciplines-panel" aria-labelledby="page-title" hidden>
-          <div class="notice"><svg><use href="#i-info"/></svg><div><strong>Catálogo demonstrativo</strong><p>Estas disciplinas são exemplos para apresentar a interface. Não são as matrículas da sua conta no Neon.</p></div></div>
-          <div class="catalog-controls"><div><label for="subject-search">Buscar disciplina</label><input id="subject-search" type="search" placeholder="Nome ou código da disciplina"></div><div><label for="subject-filter">Situação</label><select id="subject-filter"><option value="todas">Todas as situações</option><option value="ativa">Em curso</option><option value="aprovada">Concluídas</option></select></div></div>
+          <div class="notice"><svg><use href="#i-info"/></svg><div><strong id="subject-notice-title">Suas disciplinas</strong><p id="subject-notice-description">Disciplinas vinculadas às suas matrículas.</p></div></div>
+          <div class="catalog-controls"><div><label for="subject-search">Buscar disciplina</label><input id="subject-search" type="search" placeholder="Nome ou código da disciplina"></div><div><label for="subject-filter">Situação</label><select id="subject-filter"><option value="todas">Todas as situações</option><option value="ativa">Em curso</option><option value="aprovada">Aprovadas</option><option value="reprovada">Reprovadas</option><option value="cancelada">Canceladas</option></select></div></div>
           <p id="subject-count" class="catalog-count" role="status" aria-live="polite"></p>
           <div id="subject-list" class="discipline-grid"></div>
           <div id="subject-empty" class="card empty-state" hidden><h2>Nenhuma disciplina encontrada</h2><p>Tente outro nome ou código, ou altere o filtro.</p><button id="reset-subject-filters" type="button" class="button secondary">Limpar filtros</button></div>
         </section>
         <section id="notes-panel" aria-labelledby="page-title" hidden>
-          <div class="notice"><svg><use href="#i-info"/></svg><div><strong>Notas de exemplo</strong><p>Os valores abaixo são fictícios, sem consulta ao Neon. Nota não lançada é diferente de zero. A API de consulta do aluno ainda não está integrada.</p></div></div>
-          <div class="card notes-card"><div class="notes-heading"><h2>Resultados por disciplina</h2><span class="tag">Demonstração</span></div><div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de notas demonstrativas, role horizontalmente se necessário"><table><caption>Exemplos de notas finais e frequência por disciplina</caption><thead><tr><th scope="col">Disciplina</th><th scope="col">Período</th><th scope="col">Nota final</th><th scope="col">Frequência</th><th scope="col">Situação</th></tr></thead><tbody id="notes-body"></tbody></table></div><p class="notes-footnote">Resultados em andamento não são aprovações. A média e os critérios oficiais não são calculados nesta demonstração.</p></div>
+          <div class="notice"><svg><use href="#i-info"/></svg><div><strong id="notes-notice-title">Notas registradas</strong><p id="notes-notice-description">Nota final e frequência consultadas no banco.</p></div></div>
+          <div class="card notes-card"><div class="notes-heading"><h2>Resultados por disciplina</h2><span class="tag" id="notes-tag">Dados da API</span></div><div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de notas, role horizontalmente se necessário"><table><caption id="notes-caption">Notas finais e frequência das suas matrículas</caption><thead><tr><th scope="col">Disciplina</th><th scope="col">Período</th><th scope="col">Nota final</th><th scope="col">Frequência</th><th scope="col">Situação</th></tr></thead><tbody id="notes-body"></tbody></table></div><p id="notes-empty" hidden>Nenhuma nota encontrada: sua conta ainda não possui matrículas.</p><p class="notes-footnote">Resultados em andamento não são aprovações. Esta consulta não calcula médias nem altera notas.</p></div>
         </section>
         <footer class="page-footer"><span>ACADEMEY UFAL · Projeto acadêmico independente.</span><span>Não é um canal oficial da UFAL.</span></footer>
       </main>

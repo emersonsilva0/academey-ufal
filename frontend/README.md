@@ -1,90 +1,49 @@
-# Academy UFAL - login e início
+# Academey UFAL — frontend
 
-Recorte do Figma: login, início, dados da conta, disciplinas e notas demonstrativas e logout. Visual inspirado no
-protótipo da equipe, com menu lateral e navegação para celular. HTML, CSS e
-JavaScript sem build, preservando a tecnologia e o contrato de autenticação
-do pacote `tsi-integracao.zip` do Alexandre.
+HTML/CSS/JavaScript inspirado no Figma da equipe. Login, conta, disciplinas,
+notas finais e frequência são consultados na API. O modo `?demo=1` continua
+separado, com dados fictícios e sem chamadas à API.
 
-## O que funciona
+## Integração
 
-- Login por `POST /api/login`, com matrícula/e-mail e senha.
-- Exibição do nome, matrícula e curso retornados pela API.
-- Logout por `POST /api/logout` e limpeza dos dados da tela.
-- Alternância de visibilidade de senha, mensagens de erro e carregamento.
-- Layout responsivo e navegação por teclado.
-- Modo visual separado em `?demo=1`, com dados fictícios e sem chamadas ao banco.
-- Página Disciplinas com busca por nome/código, filtro de situação e estado vazio.
-- Página Notas com resultados fictícios, distinguindo nota não lançada de zero.
+- `POST /api/login` valida matrícula/e-mail e senha; o cookie é HttpOnly.
+- `GET /api/me` recupera a conta ao atualizar a página.
+- `GET /api/disciplinas` carrega as disciplinas das matrículas do aluno.
+- `GET /api/notas` carrega nota final e frequência das mesmas matrículas.
+- `POST /api/logout` remove o cookie e limpa os dados exibidos.
 
-Disciplinas e Notas estão sempre identificadas como demonstrações, inclusive
-quando a conta foi autenticada de verdade. Não fazem consultas ao Neon nem
-representam os registros desse aluno. O banco e a API não foram alterados.
+O cliente não salva JWT em localStorage/sessionStorage. Todas as chamadas usam
+`credentials: 'include'`. O `vercel.json` encaminha `/api/*` ao Render, mantendo
+as chamadas do navegador na mesma origem. Erros de consulta mostram uma opção
+para tentar novamente; sessão inválida retorna ao login. A API verifica a
+assinatura, a expiração e o usuário ativo a cada consulta.
 
-Nenhuma senha de demonstração, string de conexão, token ou hash está incluída.
-O JWT recebido não é salvo no navegador. A API continua responsável pelo cookie
-HttpOnly. Atualizar a página volta ao formulário: `/api/me` ainda não existe na
-API revisada e não foi implementado neste recorte.
+Uma disciplina só aparece se existir matrícula desse aluno no banco. O catálogo
+de turmas ofertadas não é uma lista de matrículas. Notas ausentes aparecem como
+"Não lançada"; zero continua zero. Não há AB1/AB2 nem cálculo de média, pois o
+esquema atual guarda somente nota final e frequência percentual.
 
-No login real, os dados da conta vêm da API. Disciplinas não são inventadas: a
-tela informa que a integração acadêmica está pendente. Os quatro cards inspirados
-no Figma aparecem apenas no modo demonstrativo claramente identificado.
+## Vercel e Render
 
-## Visualizar localmente
+No projeto de frontend da Vercel, selecione a branch aprovada, Root Directory
+`frontend` e preset `Other`. Não há build nem dependências de frontend. A saída
+é o próprio diretório (`.`). Não cadastre DATABASE_URL ou JWT_SECRET aqui.
 
-Na pasta deste arquivo, execute:
+No Render, mantenha a raiz do repositório e as variáveis privadas do backend.
+Configure `FRONTEND_ORIGIN=https://tetetsi-frontend.vercel.app`, sem barra final.
+Após incorporar a branch à main, aguarde os dois deploys. A API nova deve estar
+disponível antes de validar as consultas acadêmicas no frontend novo.
 
-```powershell
-python -m http.server 4173 --bind 127.0.0.1
-```
+## Conferência
 
-Abra `http://127.0.0.1:4173/?demo=1` para visualizar o portal, ou
-`http://127.0.0.1:4173/` para o formulário. Encerre com Ctrl+C.
-O servidor estático do Python não encaminha a API; login real requer a publicação
-com o rewrite abaixo ou serviço equivalente. Não abra o HTML por `file://`.
+1. Entrar com a conta de testes da equipe: consultar seus próprios registros.
+2. Abrir Disciplinas: buscar por nome/código e filtrar situação.
+3. Abrir Notas: distinguir nota final zero de não lançada, e frequência ausente.
+4. Atualizar: recuperar a conta via `/api/me` enquanto o cookie estiver válido.
+5. Sair: limpar dados e voltar ao login.
+6. Conta sem matrículas: lista vazia, sem substituir por exemplos fictícios.
+7. Explorar demonstração: exemplos identificados, sem consultar o banco.
 
-## Publicar frontend na Vercel
-
-1. Coloque `index.html`, `style.css`, `app.js` e `vercel.json` na raiz do projeto
-   do frontend. Use um projeto próprio de frontend, separado do repositório da API.
-2. Importe o repositório na Vercel como site estático (preset Other). Não há build.
-   A raiz dos arquivos deve ser a Root Directory; não configure saída `dist`.
-3. O `vercel.json` encaminha `/api/*` para `https://tetetsi.onrender.com/api/*`.
-   Se o backend mudar, atualize esse destino. Não sobrescreva configurações de
-   outro projeto sem mesclar as regras necessárias.
-4. No Render, configure `FRONTEND_ORIGIN` como a origem exata desse frontend.
-   Se usar o endereço existente da equipe, o valor é
-   `https://projeto-tsi.vercel.app`. Faça novo deploy do backend após a mudança.
-5. Teste login, logout e cookies pelo navegador no endereço publicado.
-
-O navegador chama `/api` na própria origem, e a Vercel encaminha ao Render.
-Essa configuração evita depender de cookies de terceiros entre os dois sites.
-É necessário conferir Set-Cookie e chamadas autenticadas no deployment real.
-Não cadastre DATABASE_URL ou JWT_SECRET no frontend: continuam somente na API.
-
-## Integrar ao Express em um único serviço (alternativa)
-
-Se a equipe decidir servir tudo pelo backend, copie os três arquivos visuais
-para `public/` na API. Reaproveite o instalador de Alexandre apenas após ajustar
-os arquivos de origem e conferir a cópia de destino. Não foi executado nenhum
-instalador no projeto original. `vercel.json` não é necessário nesse arranjo.
-
-## Escopo e limites
-
-- Cadastro, recuperação de senha, disciplinas/notas reais, matrícula, boletim,
-  atividades, materiais e requerimentos não foram incluídos.
-- Nenhum schema ou seed é executado; nenhum arquivo da API foi substituído.
-- A fonte DM Sans é carregada do Google Fonts; há fallback para fontes locais.
-- O modo demonstrativo não prova login nem integração com o banco.
-- Os testes locais com API simulada são separados de testes reais no Render.
-- Por padrão não há opção de persistência de sessão, pois a restauração do
-  perfil ainda não está implementada no backend disponibilizado.
-
-## Conferência de publicação
-
-1. Login com credenciais fictícias válidas da equipe: exibir dados da API.
-2. Senha errada: mensagem de erro sem liberar a página inicial.
-3. Logout: limpar o cookie no servidor e voltar ao formulário.
-4. Atualizar a página: voltar ao formulário, comportamento atual documentado.
-5. Celular: nenhum conteúdo cortado, botões e perfil acessíveis.
-
-Esta entrega é local. Não foi publicada automaticamente na Vercel ou no Render.
+Testes locais automatizados da API: na raiz, `npm ci` e `npm test`. Usam
+PostgreSQL embutido (PGlite), o DDL de `database/schema.sql` e dados isolados.
+Não dependem de `.env`, não acessam o Neon e não aplicam seed no ambiente real.
