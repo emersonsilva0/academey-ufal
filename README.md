@@ -46,7 +46,7 @@ conexão somente leitura que usa o `.env` configurado.
 | Inicialização da API | `npm start` ou o comando existente com as entradas de compatibilidade |
 | Banco Neon | `DATABASE_URL` somente no backend |
 
-Frontend atual: https://tetetsi-frontend.vercel.app/
+Frontend atual: https://academey-ufal.vercel.app/
 
 API atual: https://tetetsi.onrender.com
 
@@ -55,7 +55,7 @@ O proxy continua em `frontend/vercel.json`. Para mudar um domínio futuramente,
 alinhar o destino do proxy e `FRONTEND_ORIGIN` no Render na mesma publicação.
 
 No backend: `DATABASE_URL`, `JWT_SECRET` (32 caracteres ou mais),
-`FRONTEND_ORIGIN=https://tetetsi-frontend.vercel.app` e `NODE_ENV=production`.
+`FRONTEND_ORIGIN=https://academey-ufal.vercel.app` e `NODE_ENV=production`.
 Nenhum segredo deve ser cadastrado no frontend ou commitado. Os arquivos
 privados com credenciais dos alunos fictícios não fazem parte do repositório.
 
