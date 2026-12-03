@@ -1,5 +1,5 @@
 {
-  "name": "academey-api",
+  "name": "academey-ufal",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -7,11 +7,11 @@
     "node": ">=20.6"
   },
   "scripts": {
-    "start": "node --env-file=.env src/server.js",
-    "dev": "node --env-file=.env --watch src/server.js",
-    "seed": "node --env-file=.env scripts/seed.js",
-    "db:test": "node --env-file=.env scripts/testar-conexao.js",
-    "test": "node --test"
+    "start": "node backend/src/server.js",
+    "dev": "node --env-file=.env --watch backend/src/server.js",
+    "seed": "node --env-file=.env backend/scripts/seed.js",
+    "db:test": "node --env-file=.env backend/scripts/testar-conexao.js",
+    "test": "node --test backend/tests/academico.test.js backend/tests/publicacao.test.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",

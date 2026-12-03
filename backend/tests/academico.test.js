@@ -18,7 +18,7 @@ const request = async (path, credentials = cookie) => {
 
 before(async () => {
   // O DDL real é executado em PostgreSQL embutido, sem conexão ao Neon.
-  await db.exec(await readFile(new URL('../database/schema.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../../database/schema.sql', import.meta.url), 'utf8'));
   const hash = await bcrypt.hash('senha-apenas-do-teste', 4);
   await db.exec(`
     INSERT INTO cursos (nome) VALUES ('Curso de teste');

@@ -1,4 +1,4 @@
-# Banco de dados - Academy UFAL
+# Banco de dados - Academey UFAL
 
 Entrega de Emerson para Salviano. PostgreSQL no Neon, projeto informado `TSI`,
 banco `neondb`, branch informada `production`. Identifique o destino no painel
@@ -10,7 +10,7 @@ O esquema e a carga acadêmica já foram aplicados por Emerson. Não é necessá
 reaplicar `schema.sql`, bootstrap ou seed para conectar a API.
 
 Configure `DATABASE_URL` no `.env` local do backend ou nas variáveis de ambiente
-do serviço da API na Vercel. Compartilhe acesso separadamente, por canal privado.
+do serviço da API no Render. Compartilhe acesso separadamente, por canal privado.
 Nunca coloque a conexão no frontend, no Git, em capturas ou no registro de IA.
 Se uma credencial antiga tiver sido compartilhada em anexos ou Git, substitua-a.
 
