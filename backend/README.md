@@ -47,4 +47,4 @@ os arquivos reais em `backend/`. Não colocar `backend` como Root Directory:
 `package.json` e `package-lock.json` continuam na raiz.
 
 No Render: `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_ORIGIN` e `NODE_ENV=production`.
-A origem do frontend atual é `https://tetetsi-frontend.vercel.app`.
+A origem do frontend atual é `https://academey-ufal.vercel.app`.
