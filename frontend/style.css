@@ -28,3 +28,5 @@ tbody th strong{font-weight:550}.note-code{display:block;font-size:.75rem;color:
 .notes-footnote{color:var(--muted);font-size:.8rem;line-height:1.8;margin-bottom:0}
 .mobile-nav .active{color:#075fa0;font-weight:600}
 @media(max-width:800px){.catalog-controls{grid-template-columns:1fr}.notes-card{padding:19px}.notes-heading h2{font-size:1rem}.mobile-nav a,.mobile-nav button{padding-left:9px;padding-right:9px}.breadcrumb strong{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+.demo-credentials{background:var(--light);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 24px;font-size:.9rem;line-height:1.6}.demo-credentials>strong{display:block;color:var(--navy)}.demo-credentials p{color:var(--muted);font-size:.8rem;margin:6px 0 12px}.demo-credentials div+div{margin-top:4px}.demo-credentials code{font-size:.95rem;font-weight:600;overflow-wrap:anywhere}
