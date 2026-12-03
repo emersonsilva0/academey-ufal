@@ -1,133 +1,77 @@
-# Academy UFAL API
+# Academey UFAL
 
-API Node.js e Express para autenticação e consulta de disciplinas, notas finais e frequência do aluno autenticado.
+Portal acadêmico da disciplina Tópicos em Sistemas de Informação: frontend
+estático na Vercel, API Node.js/Express no Render e PostgreSQL no Neon.
 
-Requisitos locais: Node.js 20.6 ou superior, npm e acesso a um banco PostgreSQL de desenvolvimento isolado. O banco usado nesta etapa é o Neon.
+## Estrutura
 
-## Arquivos do banco
-
-- `schema.sql`: cria as tabelas `cursos` e `usuarios`, suas restrições e o índice de e-mail.
-- `scripts/seed.js`: insere um curso e um usuário fictícios para desenvolvimento.
-- `.env.example`: modelo das variáveis de ambiente; não contém as configurações privadas da equipe.
-
-## Configuração local
-
-Na pasta da API, instale as dependências e copie o exemplo de configuração:
-
-```powershell
-npm install
-Copy-Item .env.example .env
+```text
+academey-ufal/
+├── backend/
+│   ├── src/            # API, autenticação e consultas acadêmicas
+│   ├── scripts/        # Conexão e seed de desenvolvimento
+│   └── tests/          # Testes HTTP com PostgreSQL isolado
+├── frontend/           # Interface, estilos e proxy da API
+├── database/
+│   ├── schema.sql      # DDL completo; somente para banco novo
+│   ├── demo/           # Grade e resultados fictícios incrementais
+│   └── legacy/         # Schema antigo de login, para referência
+├── docs/               # Contratos e registros históricos
+├── src/server.js       # Entrada de compatibilidade da publicação
+├── scripts/testar-conexao.js  # Entrada de compatibilidade do Render
+├── .env.example        # Modelo sem credenciais
+├── package.json        # Comandos e dependências da API
+└── package-lock.json
 ```
 
-Se já existir um `.env`, preserve-o e não execute a cópia por cima dele. No painel do Neon, selecione o projeto, a branch e o banco de desenvolvimento corretos; em **Connect**, obtenha a conexão e preencha `DATABASE_URL` no `.env` local. Para iniciar a API, configure também `JWT_SECRET` com pelo menos 32 caracteres e `FRONTEND_ORIGIN` com a origem do frontend, conforme o exemplo. Mantenha a configuração de TLS fornecida pelo Neon.
+Os arquivos da raiz em `src/` e `scripts/` só encaminham para `backend/`.
+Mantêm válidos os comandos de publicação já configurados. O código da API está
+concentrado em `backend/src/`.
 
-Não cole valores de ambiente em mensagens, documentação ou commits. O `.gitignore` ignora `.env` e suas variantes, mas não remove arquivos já rastreados nem impede a sincronização por outros serviços. Para acesso de outro integrante, conceda acesso ao ambiente ou compartilhe os dados por um canal seguro; cada pessoa configura seu próprio ambiente.
+## Executar e testar
 
-## Aplicar o esquema em banco novo
+Na raiz: `npm ci`. Copie `.env.example` para `.env` apenas se não existir e
+preencha as variáveis localmente. Use `npm run dev` para desenvolvimento.
 
-1. Confirme que o projeto, branch e banco são de desenvolvimento e não contêm dados que precisem ser preservados. No SQL Editor do Neon, confira o banco selecionado e execute:
+`npm test` executa 20 testes HTTP e de inicialização com PostgreSQL PGlite em memória, sem `.env`,
+sem usar o Neon e sem alterar dados reais. `npm run db:test` é a consulta de
+conexão somente leitura que usa o `.env` configurado.
 
-   ```sql
-   SELECT current_database() AS banco, 1 AS conexao_ok;
-   SELECT table_name FROM information_schema.tables
-   WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
-   ORDER BY table_name;
-   ```
+## Publicação atual
 
-2. Em um banco novo e vazio, cole e execute o conteúdo de `schema.sql` no editor do Neon. O arquivo cria `cursos`, `usuarios` e um índice único de e-mail sem distinguir maiúsculas e minúsculas.
-3. Execute novamente a consulta de tabelas para confirmar sua criação. `IF NOT EXISTS` evita criar objetos com o mesmo nome, mas não atualiza ou valida estruturas antigas; não trate o arquivo como migração para banco existente.
-
-## Inserir e verificar dados fictícios
-
-Confirme que o `.env` local aponta para o banco de desenvolvimento pretendido e que o esquema foi aplicado. Antes de inserir, confira as contagens no SQL Editor:
-
-```sql
-SELECT (SELECT count(*) FROM public.cursos) AS cursos,
-       (SELECT count(*) FROM public.usuarios) AS usuarios;
-```
-
-Com o banco de desenvolvimento identificado e vazio, execute na pasta da API:
-
-```powershell
-npm run seed
-```
-
-Repita a consulta de contagem: em um banco inicialmente vazio, espera-se um curso e um usuário. Para conferir se o usuário está ativo e vinculado a um curso, sem mostrar informações pessoais ou credenciais:
-
-```sql
-SELECT count(*) AS usuarios_ativos_com_curso
-FROM public.usuarios u
-JOIN public.cursos c ON c.id = u.curso_id
-WHERE u.ativo = true;
-```
-
-O seed usa uma transação e tenta revertê-la em caso de erro. Ao repetir, não altera um curso de mesmo nome e não redefine a senha de um usuário existente; um conflito de matrícula ou e-mail impede a inserção do usuário e gera um aviso. Se houver conflito no usuário, o curso ainda pode ser criado. Um aviso de conflito não comprova que o usuário existente corresponde ao de demonstração; confira o destino e os dados antes de testar.
-
-Para obter o acesso fictício localmente, consulte os valores de matrícula e senha definidos em `scripts/seed.js` no seu próprio ambiente. Eles são apenas para desenvolvimento e não devem ser copiados para documentação, histórico, mensagens ou logs. Em caso de conflito, a senha existente pode ser diferente, pois o seed não a redefine.
-
-## Integração da API e testes
-
-Após configurar as variáveis, inicie com `npm run dev`. A rota `GET /api/health` responde à disponibilidade HTTP da API, mas não testa o banco. Para o login, use `POST /api/login` com `login`, `senha` e, opcionalmente, `lembrar`. Teste o usuário fictício válido e uma credencial inválida; confira os códigos e mensagens sem registrar a resposta contendo token ou cookie. Campos inválidos devem ser testados separadamente. O frontend precisa enviar `credentials: 'include'` quando usar o cookie.
-
-O logout é `POST /api/logout`. A limpeza do cookie não demonstra revogação de tokens já emitidos. O comportamento do cookie `SameSite=Strict` entre origens e a integração de frontend precisam ser verificados no ambiente escolhido.
-
-## Registro histórico da etapa inicial
-
-Emerson informou a aplicação dos três comandos do esquema e forneceu metadados compatíveis com o arquivo. No Neon de desenvolvimento configurado localmente, `SELECT 1` funcionou; as tabelas estavam vazias antes do seed. Após a execução, foram observados um curso e um usuário ativo com curso vinculado. A repetição do seed preservou o hash existente e as contagens. A associação do endpoint ao projeto informado depende da configuração relatada por Emerson.
-
-A API respondeu localmente em verificação anterior sem banco funcional; a validação de campos vazios e a resposta de logout foram exercitadas nessa condição. Login válido e inválido via HTTP com Neon, frontend, rollback por falha e conflito por e-mail ainda não foram testados. A definição e implementação dos dados da home estão pendentes. O driver emitiu um aviso sobre mudança futura na interpretação de modos SSL; avaliar antes de atualizar a dependência.
-
-
-## Frontend e consultas acadêmicas
-
-O frontend em `frontend/` usa login, logout e consultas autenticadas da API.
-A demonstração fictícia permanece separada em `?demo=1`. Configuração de Vercel
-(pasta frontend) e Render (raiz) em `frontend/README.md`.
-
-### Rotas autenticadas
-
-Enviar cookie `academey_token` (HttpOnly, emitido pelo login) ou
-`Authorization: Bearer <token>`. Nunca colocar o token em URL. A API verifica
-HS256, expiração e conta ativa; a identidade vem exclusivamente do JWT.
-
-| Método e rota | Resposta 200 |
+| Componente | Configuração |
 | --- | --- |
-| `GET /api/me` | `{ usuario: { nome, matricula, curso } }` |
-| `GET /api/disciplinas` | `{ disciplinas: [...] }` |
-| `GET /api/notas` | `{ notas: [...] }` |
+| Frontend Vercel | Root Directory `frontend`, preset Other, sem build |
+| Backend Render | Root Directory vazio (raiz), Build `npm ci` |
+| Inicialização da API | `npm start` ou o comando existente com as entradas de compatibilidade |
+| Banco Neon | `DATABASE_URL` somente no backend |
 
-Disciplinas e notas aceitam filtros opcionais `periodo` (código, ex. `2025.2`)
-e `status` (`ativa`, `aprovada`, `reprovada`, `cancelada`). Não aceitam
-`usuario_id`: cada conta consulta apenas suas próprias matrículas. Sem registros,
-retornam lista vazia. Filtros inválidos retornam 400; sessão inválida, expirada,
-conta inativa ou inexistente retorna 401; falha de banco retorna 500 genérico.
-Respostas da API usam `Cache-Control: private, no-store`.
+Frontend atual: https://tetetsi-frontend.vercel.app/
 
-Cada item contém `matricula_id` e `turma_id` como strings (BIGINT), código,
-nome, créditos, carga horária, código da turma, professor, horário, período e
-situação. Notas acrescenta `nota_final` e `frequencia`, números ou `null`.
-`null` não equivale a zero. Não calcula AB1/AB2, médias ou aprovação automática.
+API atual: https://tetetsi.onrender.com
 
-Não exige alteração de schema nem novo seed no Neon. Usa as tabelas já previstas
-em `database/schema.sql`; o `schema.sql` da raiz é o esquema antigo de login e
-não é suficiente sozinho para essas consultas. Não execute nenhum desses scripts
-para substituir o banco existente. O seed já aplicado tem um histórico aprovado
-para o aluno principal; ofertas ainda não matriculadas não aparecem como cursadas.
+O nome do código e do repositório não determina os endereços dos deployments.
+O proxy continua em `frontend/vercel.json`. Para mudar um domínio futuramente,
+alinhar o destino do proxy e `FRONTEND_ORIGIN` no Render na mesma publicação.
 
-### Testes locais
+No backend: `DATABASE_URL`, `JWT_SECRET` (32 caracteres ou mais),
+`FRONTEND_ORIGIN=https://tetetsi-frontend.vercel.app` e `NODE_ENV=production`.
+Nenhum segredo deve ser cadastrado no frontend ou commitado. Os arquivos
+privados com credenciais dos alunos fictícios não fazem parte do repositório.
 
-```powershell
-npm ci
-npm test
-```
+## Entrega e documentação
 
-A suíte executa o DDL completo em PostgreSQL embutido (PGlite, dependência de
-desenvolvimento) com dados fictícios isolados, iniciando a aplicação Express em
-porta aleatória. Não usa `.env`, rede externa ou o Neon. Verifica login/cookie,
-perfil, JWT inválido/expirado, isolamento entre alunos, conta inativa, filtros,
-listas vazias, notas nulas e zero, ausência de alterações em matrículas/vagas,
-logout e tratamento de falha de banco. Não comprova o estado atual do Neon nem
-o transporte de cookies no deployment: conferir após a publicação.
+- [Backend e comandos](backend/README.md)
+- [Frontend e integração](frontend/README.md)
+- [Contrato da API](docs/api.md)
+- [Banco de dados](database/README.md)
+- [Grade e notas fictícias](database/demo/README.md)
+- [Registro histórico da configuração anterior](docs/historico-configuracao-inicial.md)
 
-Logout remove o cookie, sem revogação de tokens previamente emitidos; a validade
-máxima permanece de duas horas. As novas rotas são somente de consulta.
+Login, recuperação da sessão e consulta de disciplinas/notas/frequência estão
+implementados. Cadastro, matrícula de escrita, requerimentos e worker/PDF não
+são apresentados como funcionalidades concluídas nesta versão.
+
+O deploy não executa SQL de modelagem, seed ou atualização de notas. No Neon
+existente, preservar os dados e aplicar somente scripts incrementais revisados.
+O schema antigo está arquivado em `database/legacy/schema-login.sql`.
