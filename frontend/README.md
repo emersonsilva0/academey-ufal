@@ -30,7 +30,7 @@ No projeto de frontend da Vercel, selecione a branch aprovada, Root Directory
 é o próprio diretório (`.`). Não cadastre DATABASE_URL ou JWT_SECRET aqui.
 
 No Render, mantenha a raiz do repositório e as variáveis privadas do backend.
-Configure `FRONTEND_ORIGIN=https://tetetsi-frontend.vercel.app`, sem barra final.
+Configure `FRONTEND_ORIGIN=https://academey-ufal.vercel.app`, sem barra final.
 Após incorporar a branch à main, aguarde os dois deploys. A API nova deve estar
 disponível antes de validar as consultas acadêmicas no frontend novo.
 
